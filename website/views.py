@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
-from flask_login import login_required, current_user
+from flask_login import login_required, current_user, logout_user
 from werkzeug.security import check_password_hash, generate_password_hash
 from . import db
 from .models import Note, User
@@ -64,7 +64,18 @@ def profile():
             current_user.email = email
             db.session.commit()
             flash('Profile updated!', category='success')
-            return redirect(url_for('views.profile'))
+    return redirect(url_for('views.profile'))
+
+@views.route('/delete-account', methods=['POST'])
+@login_required
+def delete_account():
+    user_id = current_user.id
+    logout_user()
+    user = User.query.get(user_id)
+    db.session.delete(user)
+    db.session.commit()
+    flash('Account deleted successfully.', category='success')
+    return redirect(url_for('auth.login'))
     
     return render_template("profile.html", user=current_user)
 
