@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<h1 class="title">Home</h1>
+{% if user.is_authenticated %}
+    <p class="subtitle">Welcome back, <strong>{{ user.username }}</strong>!</p>
+    
+    <div class="box">
+        <h2 class="title is-4">Your Notes</h2>
+        <form method="POST" action="">
+            <div class="field">
+                <label class="label">Add a Note</label>
+                <div class="control">
+                    <textarea class="textarea" name="note" placeholder="Note" required></textarea>
+                </div>
+            </div>
+            <div class="field">
+                <div class="control">
+                    <button class="button is-success">Add Note</button>
+                </div>
+            </div>
+        </form>
+        
+        {% for note in notes %}
+            <div class="box">
+                <article class="media">
+                    <div class="media-content">
+                        <div class="content">
+                            <p>
+                                <strong>{{ note.user.username }}</strong>
+                                <small class="has-text-grey-light">{{ note.date_created.strftime('%Y-%m-%d %H:%M') }}</small>
+                                <br>
+                                {{ note.data }}
+                            </p>
+                        </div>
+                        <form method="POST" action="{{ url_for('views.delete_note', id=note.id) }}">
+                            <button type="submit" class="button is-danger is-small">Delete</button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="subtitleNote!">Welcome to Flask</p>
+    <p>Please <a href="/login">log in</a> or <a href="/sign-up">sign up</a> to continue.</p>
+{% endif %}
+{% endblock %}
