@@ -30,4 +30,32 @@
     <p><strong>Member since:</strong> {{ user.date_created.strftime('%Y-%m-%d') }}</p>
     <p><strong>Total notes:</strong> {{ user.notes|length }}</p>
 </div>
+<div class="box">
+    <h2 class="title is-4">Change Password</h2>
+    <form method="POST" action="{{ url_for('views.change_password') }}">
+        <div class="field">
+            <label class="label">Current Password</label>
+            <div class="control">
+                <input class="input" type="password" name="current_password" required>
+            </div>
+        </div>
+        <div class="field">
+            <label class="label">New Password</label>
+            <div class="control">
+                <input class="input" type="password" name="new_password" required>
+            </div>
+        </div>
+        <div class="field">
+            <label class="label">Confirm New Password</label>
+            <div class="control">
+                <input class="input" type="password" name="confirm_password" required>
+            </div>
+        </div>
+        <div class="field">
+            <div class="control">
+                <button class="button is-warning">Change Password</button>
+            </div>
+        </div>
+    </form>
+</div>
 {% endblock %}
