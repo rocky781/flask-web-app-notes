@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_required, current_user
 from . import db
-from .models import Note
+from .models import Note, User
 
 views = Blueprint('views', __name__)
 
@@ -47,3 +47,22 @@ def update_note(id):
         return redirect(url_for('views.home'))
     
     return render_template("update_note.html", user=current_user, note=note)
+
+@views.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+    if request.method == 'POST':
+        username = request.form.get('username')
+        email = request.form.get('email')
+        
+        user = User.query.filter_by(email=email).first()
+        if user and user.id != current_user.id:
+            flash('Email already exists.', category='error')
+        else:
+            current_user.username = username
+            current_user.email = email
+            db.session.commit()
+            flash('Profile updated!', category='success')
+            return redirect(url_for('views.profile'))
+    
+    return render_template("profile.html", user=current_user)
