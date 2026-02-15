@@ -28,4 +28,6 @@ def delete_note(id):
         db.session.delete(note)
         db.session.commit()
         flash('Note deleted!', category='success')
+    else:
+        flash('You do not have permission to delete this note!', category='error')
     return redirect(url_for('views.home'))
