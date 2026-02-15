@@ -1,5 +1,6 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_required, current_user
+from werkzeug.security import check_password_hash, generate_password_hash
 from . import db
 from .models import Note, User
 
@@ -66,3 +67,24 @@ def profile():
             return redirect(url_for('views.profile'))
     
     return render_template("profile.html", user=current_user)
+
+@views.route('/change-password', methods=['POST'])
+@login_required
+def change_password():
+    from werkzeug.security import generate_password_hash
+    current_password = request.form.get('current_password')
+    new_password = request.form.get('new_password')
+    confirm_password = request.form.get('confirm_password')
+    
+    if not check_password_hash(current_user.password, current_password):
+        flash('Current password is incorrect.', category='error')
+    elif len(new_password) < 6:
+        flash('New password must be at least 6 characters.', category='error')
+    elif new_password != confirm_password:
+        flash('Passwords do not match.', category='error')
+    else:
+        current_user.password = generate_password_hash(new_password, method='pbkdf2:sha256')
+        db.session.commit()
+        flash('Password changed successfully!', category='success')
+    
+    return redirect(url_for('views.profile'))
