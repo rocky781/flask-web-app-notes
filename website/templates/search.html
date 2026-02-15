@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Search Notes{% endblock %}
+
+{% block content %}
+<h1 class="title">Search Notes</h1>
+<form method="GET" action="{{ url_for('views.search') }}">
+    <div class="field has-addons">
+        <div class="control is-expanded">
+            <input class="input" type="text" name="q" placeholder="Search your notes..." value="{{ query }}">
+        </div>
+        <div class="control">
+            <button class="button is-info">Search</button>
+        </div>
+    </div>
+</form>
+
+{% if query %}
+    <p class="mt-4">Found {{ notes|length }} note(s) for "{{ query }}"</p>
+{% endif %}
+
+{% for note in notes %}
+    <div class="box mt-4">
+        <article class="media">
+            <div class="media-content">
+                <div class="content">
+                    <p>
+                        <strong>{{ note.user.username }}</strong>
+                        <small class="has-text-grey-light">{{ note.date_created.strftime('%Y-%m-%d %H:%M') }}</small>
+                        <br>
+                        {{ note.data }}
+                    </p>
+                </div>
+                <nav class="level is-mobile">
+                    <div class="level-left">
+                        <a class="level-item" href="{{ url_for('views.update_note', id=note.id) }}">
+                            <span class="button is-info is-small">Edit</span>
+                        </a>
+                    </div>
+                    <form method="POST" action="{{ url_for('views.delete_note', id=note.id) }}">
+                        <button type="submit" class="button is-danger is-small">Delete</button>
+                    </form>
+                </nav>
+            </div>
+        </article>
+    </div>
+{% endfor %}
+{% endblock %}
