@@ -31,3 +31,19 @@ def delete_note(id):
     else:
         flash('You do not have permission to delete this note!', category='error')
     return redirect(url_for('views.home'))
+
+@views.route('/update-note/<int:id>', methods=['GET', 'POST'])
+@login_required
+def update_note(id):
+    note = Note.query.get_or_404(id)
+    if note.user_id != current_user.id:
+        flash('You do not have permission to edit this note!', category='error')
+        return redirect(url_for('views.home'))
+    
+    if request.method == 'POST':
+        note.data = request.form.get('note')
+        db.session.commit()
+        flash('Note updated!', category='success')
+        return redirect(url_for('views.home'))
+    
+    return render_template("update_note.html", user=current_user, note=note)
