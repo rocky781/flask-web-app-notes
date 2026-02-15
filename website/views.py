@@ -76,6 +76,16 @@ def delete_account():
     db.session.commit()
     flash('Account deleted successfully.', category='success')
     return redirect(url_for('auth.login'))
+
+@views.route('/search')
+@login_required
+def search():
+    query = request.args.get('q', '')
+    if query:
+        notes = Note.query.filter(Note.data.contains(query), Note.user_id == current_user.id).all()
+    else:
+        notes = current_user.notes
+    return render_template("search.html", user=current_user, notes=notes, query=query)
     
     return render_template("profile.html", user=current_user)
 
