@@ -31,7 +31,7 @@ def delete_note(id):
         flash('Note deleted!', category='success')
     else:
         flash('You do not have permission to delete this note!', category='error')
-    return redirect(url_for('views.home'))
+    return redirect(request.referrer or url_for('views.home'))
 
 @views.route('/update-note/<int:id>', methods=['GET', 'POST'])
 @login_required
