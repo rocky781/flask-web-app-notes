@@ -37,6 +37,7 @@ def sign_up():
         email = request.form.get('email')
         username = request.form.get('username')
         password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')
         
         user = User.query.filter_by(email=email).first()
         if user:
@@ -45,6 +46,8 @@ def sign_up():
             flash('Username must be greater than 1 character.', category='error')
         elif len(password) < 6:
             flash('Password must be at least 6 characters.', category='error')
+        elif password != confirm_password:
+            flash('Passwords do not match.', category='error')
         else:
             new_user = User(email=email, username=username, password=generate_password_hash(password, method='pbkdf2:sha256'))
             db.session.add(new_user)
